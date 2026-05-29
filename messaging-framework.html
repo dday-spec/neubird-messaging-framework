@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuBird AI — Messaging Framework</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────── */
+    :root {
+      --orange:      #FA551E;
+      --orange-dark: #D93E0A;
+      --navy:        #003A51;
+      --forest:      #008C61;
+      --coral:       #F3755F;
+      --ink:         #242321;
+      --ink-mid:     #4A4845;
+      --ink-light:   #7A7875;
+      --cream:       #F7F5F2;
+      --panel:       #F4F4F2;
+      --rule:        #E2E2DE;
+      --sidebar-bg:  #F7F7F5;
+      --white:       #FFFFFF;
+      --serif:  'Fraunces', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', monospace;
+      --max-w: 820px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      font-weight: 300;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--white);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── LAYOUT ─────────────────────────────────────── */
+    .wrapper { display: flex; min-height: 100vh; }
+
+    /* ─── SIDEBAR ────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--rule);
+      padding-bottom: 48px;
+    }
+    .sidebar-logo {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sidebar-logo-text {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+    .sidebar-logo-text em { font-style: italic; color: var(--orange); }
+    .sidebar-section {
+      padding: 20px 24px 4px;
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      padding: 7px 24px;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      border-left: 2px solid transparent;
+      transition: all .15s;
+      line-height: 1.4;
+    }
+    .sidebar nav a:hover { color: var(--ink); background: rgba(0,0,0,.03); }
+    .sidebar nav a.active {
+      color: var(--orange);
+      border-left-color: var(--orange);
+      background: rgba(250,85,30,.05);
+      font-weight: 400;
+    }
+
+    /* ─── MAIN ───────────────────────────────────────── */
+    .main { flex: 1; min-width: 0; padding: 72px 72px 120px; }
+    .inner { max-width: var(--max-w); }
+
+    /* ─── SECTION ────────────────────────────────────── */
+    .section { margin-bottom: 96px; }
+    hr.section-rule { border: none; border-top: 1px solid var(--rule); margin: 48px 0; }
+
+    /* ─── OVERLINE ───────────────────────────────────── */
+    .overline { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .overline-rule { width: 32px; height: 2px; background: var(--orange); flex-shrink: 0; }
+    .overline-text {
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    /* ─── SECTION HEADLINES ──────────────────────────── */
+    .section-headline {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 42px;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .section-headline em { font-style: italic; color: var(--orange); }
+    .section-body {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      max-width: 600px;
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+    h3 {
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin: 40px 0 12px;
+    }
+    h3:first-child { margin-top: 0; }
+
+    /* ─── HERO ───────────────────────────────────────── */
+    .hero {
+      padding: 80px 0 72px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 80px;
+    }
+    .hero-eyebrow {
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 28px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 60px;
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      color: var(--ink);
+      max-width: 700px;
+      margin-bottom: 24px;
+    }
+    .hero-title em { font-style: italic; color: var(--orange); }
+    .hero-sub {
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+    .hero-meta {
+      display: flex;
+      gap: 32px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-light);
+    }
+    .hero-meta strong { color: var(--ink); font-weight: 500; }
+
+    /* ─── POSITIONING BLOCK ──────────────────────────── */
+    .positioning-block {
+      background: var(--panel);
+      border-radius: 4px;
+      padding: 32px 36px;
+      margin-bottom: 20px;
+    }
+    .positioning-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 10px;
+    }
+    .positioning-statement {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 26px;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .positioning-statement em { font-style: italic; color: var(--orange); }
+    .positioning-note {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+
+    /* ─── MOAT NOTE ──────────────────────────────────── */
+    .moat-note {
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--navy);
+      border-radius: 0 4px 4px 0;
+      padding: 18px 24px;
+      margin-bottom: 0;
+    }
+    .moat-note-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .moat-note-text {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+    .moat-note-text strong { font-weight: 500; color: var(--ink); }
+
+    /* ─── AUDIENCE COMPARISON TABLE ──────────────────── */
+    .audience-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .audience-table thead th {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .8px;
+      padding: 14px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule);
+    }
+    .audience-table thead th:first-child { background: var(--panel); color: var(--ink-light); width: 24%; }
+    .audience-table thead th.exec-h { background: var(--navy); color: rgba(255,255,255,.85); }
+    .audience-table thead th.prac-h { background: #0D3B2E; color: rgba(255,255,255,.85); }
+    .audience-table td {
+      padding: 14px 20px;
+      font-size: 13.5px;
+      font-weight: 300;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .audience-table tr:last-child td { border-bottom: none; }
+    .audience-table td:first-child {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      background: var(--panel);
+    }
+    .audience-table td.exec-cell { background: rgba(0,58,81,.025); }
+    .audience-table td.prac-cell { background: rgba(13,59,46,.02); }
+    .audience-table td strong { font-weight: 500; color: var(--ink); }
+    .fw-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--orange);
+      background: rgba(250,85,30,.08);
+      border: 1px solid rgba(250,85,30,.2);
+      padding: 2px 8px;
+      border-radius: 3px;
+      letter-spacing: .3px;
+    }
+
+    /* ─── NARRATIVE BADGE ────────────────────────────── */
+    .narrative-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .narrative-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 3px;
+      letter-spacing: .3px;
+    }
+    .narrative-badge.exec { background: rgba(0,58,81,.08); color: var(--navy); border: 1px solid rgba(0,58,81,.15); }
+    .narrative-badge.prac { background: rgba(0,140,97,.08); color: var(--forest); border: 1px solid rgba(0,140,97,.15); }
+
+    /* ─── FOUR DIMENSIONS ────────────────────────────── */
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .dimension-card {
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 24px 24px 20px;
+      border-top: 3px solid var(--orange);
+    }
+    .dimension-head {
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .dimension-head em { font-style: normal; color: var(--orange); }
+    .dimension-body {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+
+    /* ─── PULL QUOTE ─────────────────────────────────── */
+    .pull-quote {
+      border-left: 3px solid var(--orange);
+      padding: 4px 0 4px 24px;
+      margin: 28px 0;
+    }
+    .pull-quote-text {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 19px;
+      color: var(--ink);
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+    .pull-quote-attr {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+
+    /* ─── PREVENT / RESOLVE / OPTIMIZE ──────────────── */
+    .three-col-card {
+      background: var(--panel);
+      border-radius: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .col-panel { padding: 28px 24px 24px; }
+    .col-panel + .col-panel { border-left: 1px solid var(--rule); }
+    .col-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 8px;
+    }
+    .col-head {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 22px;
+      color: var(--orange);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .col-body {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+
+    /* ─── STORY PILLARS ──────────────────────────────── */
+    .pillars-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin-bottom: 32px; }
+    .pillar-item { padding: 20px 24px; border-bottom: 1px solid var(--rule); }
+    .pillar-item:last-child { border-bottom: none; }
+    .pillar-head {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .pillar-head em { font-style: normal; color: var(--orange); }
+    .pillar-body {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+
+    /* ─── JOURNEY FRAMING ────────────────────────────── */
+    .journey-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .journey-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .journey-step:last-child { border-bottom: none; }
+    .journey-num {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      color: var(--orange);
+      min-width: 28px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .journey-content {}
+    .journey-head { font-weight: 500; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .journey-desc { font-size: 13.5px; font-weight: 300; color: var(--ink-mid); line-height: 1.6; }
+
+    /* ─── STATS BAR ──────────────────────────────────── */
+    .stats-bar {
+      background: var(--panel);
+      border-radius: 4px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .stat-item { padding: 24px 20px 20px; }
+    .stat-item + .stat-item { border-left: 1px solid var(--rule); }
+    .stat-number {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 34px;
+      color: var(--orange);
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .stat-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      line-height: 1.5;
+    }
+    .stats-note {
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--ink-light);
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+    .stats-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 400;
+      color: #CA6F1E;
+      background: rgba(202,111,30,.08);
+      border: 1px solid rgba(202,111,30,.2);
+      border-radius: 3px;
+      padding: 3px 10px;
+      margin-left: 8px;
+    }
+
+    /* ─── SECURITY ───────────────────────────────────── */
+    .security-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .security-card {
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 20px 20px 18px;
+    }
+    .security-card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .security-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--forest);
+      flex-shrink: 0;
+    }
+    .security-card-desc {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+
+    /* ─── KILLER LINES ───────────────────────────────── */
+    .killer-lines { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .killer-line {
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--orange);
+      border-radius: 0 4px 4px 0;
+      padding: 18px 24px;
+    }
+    .killer-context {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 8px;
+    }
+    .killer-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 18px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* ─── OBJECTIONS ─────────────────────────────────── */
+    .objection-list { display: flex; flex-direction: column; gap: 12px; }
+    .objection { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+    .objection-q {
+      padding: 14px 18px;
+      background: var(--panel);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .objection-a { padding: 16px 18px 20px; background: var(--white); }
+    .objection-short {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      color: var(--ink-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .objection-kl {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 17px;
+      color: var(--ink);
+      border-left: 2px solid var(--orange);
+      padding-left: 14px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .objection-reframes { list-style: none; display: flex; flex-direction: column; gap: 0; }
+    .objection-reframes li {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--ink-mid);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--rule);
+      line-height: 1.6;
+      display: flex;
+      gap: 10px;
+    }
+    .objection-reframes li:last-child { border-bottom: none; padding-bottom: 0; }
+    .objection-reframes li strong { font-weight: 500; color: var(--ink); }
+    .obj-dash { color: var(--orange); flex-shrink: 0; }
+
+    /* ─── COMPETITIVE TABLE ──────────────────────────── */
+    .comp-table { width: 100%; border-collapse: collapse; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin-bottom: 32px; }
+    .comp-table th {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .8px;
+      padding: 12px 16px;
+      text-align: left;
+      background: var(--panel);
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-mid);
+    }
+    .comp-table th.nb-h { background: var(--navy); color: rgba(255,255,255,.85); }
+    .comp-table td {
+      padding: 14px 16px;
+      font-size: 13px;
+      font-weight: 300;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      line-height: 1.5;
+      color: var(--ink-mid);
+    }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table td:first-child { font-weight: 500; color: var(--ink); font-size: 12.5px; }
+    .comp-table td.nb-cell { background: rgba(0,58,81,.03); font-weight: 400; color: var(--ink); }
+
+    /* ─── WIN REASONS ────────────────────────────────── */
+    .win-reasons { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin-bottom: 32px; }
+    .win-reason {
+      display: flex;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--rule);
+      align-items: flex-start;
+    }
+    .win-reason:last-child { border-bottom: none; }
+    .win-num {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--orange);
+      min-width: 24px;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+    .win-text { font-size: 14px; font-weight: 300; color: var(--ink-mid); line-height: 1.6; }
+    .win-text strong { font-weight: 500; color: var(--ink); }
+
+    /* ─── LANGUAGE TABLE ─────────────────────────────── */
+    .lang-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .lang-table thead th {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      text-align: left;
+    }
+    .lang-table thead th.do-h { color: var(--forest); background: #F2FAF6; }
+    .lang-table thead th.dont-h { color: #C0392B; background: #FDF4F4; }
+    .lang-table td {
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 300;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .lang-table td.do-cell { color: var(--ink); }
+    .lang-table td.dont-cell { color: var(--ink-light); }
+    .lang-table tr:last-child td { border-bottom: none; }
+
+    /* ─── AVOID TABLE ────────────────────────────────── */
+    .avoid-table { width: 100%; border-collapse: collapse; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+    .avoid-table th {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      text-align: left;
+      background: var(--panel);
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-light);
+    }
+    .avoid-table td {
+      padding: 13px 20px;
+      font-size: 13.5px;
+      font-weight: 300;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      line-height: 1.55;
+      color: var(--ink-mid);
+    }
+    .avoid-table tr:last-child td { border-bottom: none; }
+    .avoid-table td:first-child {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 400;
+      color: #C0392B;
+    }
+
+    /* ─── CUSTOMER QUOTES ────────────────────────────── */
+    .customer-quotes { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .customer-quote {
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 20px 24px;
+    }
+    .customer-quote-text {
+      font-size: 14.5px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+    .customer-quote-attr {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+    .customer-quote-attr em { font-style: italic; color: var(--orange); }
+
+    /* ─── FOOTER ─────────────────────────────────────── */
+    .footer-bar {
+      margin-top: 80px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-tagline {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-light);
+    }
+    .footer-tagline strong { font-weight: 400; color: var(--ink); }
+    .footer-meta { font-size: 12px; font-weight: 300; color: var(--ink-light); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────── */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { padding: 40px 24px 80px; }
+      .hero-title { font-size: 40px; }
+      .dimensions-grid, .security-grid { grid-template-columns: 1fr; }
+      .three-col-card { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ─── SCROLL SPY ─────────────────────────────────── */
+    .sidebar nav a { transition: all .12s; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">NeuBird <span style="font-weight:300;font-size:14px;color:var(--ink-light);">AI</span></div>
+    </div>
+    <div class="sidebar-section">Framework</div>
+    <nav>
+      <a href="#positioning">Category &amp; Positioning</a>
+      <a href="#audiences">Two Audiences</a>
+    </nav>
+    <div class="sidebar-section">C-Suite</div>
+    <nav>
+      <a href="#csuite-message">Core Message</a>
+      <a href="#csuite-dimensions">Four Dimensions</a>
+      <a href="#csuite-language">Language Rules</a>
+      <a href="#csuite-quotes">Customer Voice</a>
+    </nav>
+    <div class="sidebar-section">Practitioners</div>
+    <nav>
+      <a href="#prac-message">Core Message</a>
+      <a href="#prac-framework">Prevent · Resolve · Optimize</a>
+      <a href="#prac-pillars">Story Pillars</a>
+      <a href="#prac-language">Language Rules</a>
+    </nav>
+    <div class="sidebar-section">Playbook</div>
+    <nav>
+      <a href="#proof-points">Proof Points</a>
+      <a href="#security">Security</a>
+      <a href="#objections">Objections</a>
+      <a href="#competitive">Competitive</a>
+      <a href="#avoid">What to Avoid</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="inner">
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-eyebrow">Messaging Framework · Internal Use Only · May 2026</div>
+        <h1 class="hero-title">NeuBird <em>AI</em></h1>
+        <p class="hero-sub" style="font-size:19px;max-width:600px;">The canonical source for how we talk about what we've built — category positioning, audience messaging, proof points, objections, and the language that wins deals.</p>
+        <div class="hero-meta">
+          <span><strong>Version</strong> v5</span>
+          <span><strong>Audiences</strong> C-Suite · Practitioners</span>
+          <span><strong>Status</strong> Draft — pending final approval</span>
+        </div>
+      </div>
+
+      <!-- ─── 0. CATEGORY & POSITIONING ─── -->
+      <section class="section" id="positioning">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Category &amp; Positioning</div></div>
+
+        <h2 class="section-headline" style="font-size:52px;letter-spacing:-1px;max-width:680px;margin-bottom:20px;line-height:1.05;">The era of reactive observability is over. <em>What comes next runs itself.</em></h2>
+
+        <p class="section-body" style="font-size:17px;margin-bottom:36px;">NeuBird AI is the Production Ops Agent — purpose-built AI agents that prevent failures before they happen, resolve incidents in minutes, and replace the fragmented observability stack at a fraction of the cost.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0;">
+          <div class="positioning-block" style="margin-bottom:0;">
+            <div class="positioning-label">Category Name</div>
+            <div class="positioning-statement" style="font-size:22px;">Production <em>Ops Agent</em></div>
+            <div class="positioning-note">The market-facing category NeuBird AI created. Use it in all content, always.</div>
+          </div>
+          <div class="moat-note" style="margin-top:0;display:flex;flex-direction:column;justify-content:center;">
+            <div class="moat-note-label">Moat — Not the Category Name</div>
+            <div class="moat-note-text">The <strong>agentic context engine</strong> is NeuBird AI's underlying technical differentiator — what makes the Production Ops Agent more accurate, faster, and cheaper than anything built in-house. Use internally and with technical champions. Never as the market-facing category.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 1. TWO AUDIENCES ─── -->
+      <section class="section" id="audiences">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Two Solutions · Two Audiences</div></div>
+        <h2 class="section-headline">One platform. <em>Two messages.</em></h2>
+        <p class="section-body">NeuBird AI has two distinct value propositions mapped to two distinct audiences. Never blend them in a single piece. Pick one per asset.</p>
+
+        <table class="audience-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th class="exec-h">C-Suite</th>
+              <th class="prac-h">Practitioners &amp; Engineers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Who</td>
+              <td class="exec-cell">CIO, CTO, CFO, VP Engineering, VP Infrastructure</td>
+              <td class="prac-cell">SREs, Platform Engineers, DevOps, On-Call Engineers</td>
+            </tr>
+            <tr>
+              <td>Central Solution</td>
+              <td class="exec-cell"><span class="fw-tag">Buy not build</span></td>
+              <td class="prac-cell"><span class="fw-tag">Replace your observability stack</span></td>
+            </tr>
+            <tr>
+              <td>Core Message</td>
+              <td class="exec-cell">The Production Ops Agent your team should buy, not build</td>
+              <td class="prac-cell">One Production Ops Agent that replaces the tools that just show you the problem — at a fraction of the cost</td>
+            </tr>
+            <tr>
+              <td>Theme</td>
+              <td class="exec-cell">Opex Reduction and Risk Elimination</td>
+              <td class="prac-cell">Lower Toil, Higher Productivity, Better Quality of Life</td>
+            </tr>
+            <tr>
+              <td>What They Fear</td>
+              <td class="exec-cell">A homegrown AI initiative that consumes the team and delivers nothing</td>
+              <td class="prac-cell">Tools that show them the problem but can't fix it — at ever-increasing cost</td>
+            </tr>
+            <tr>
+              <td>What NeuBird AI Replaces</td>
+              <td class="exec-cell">The decision to build a Prod Ops Agent internally</td>
+              <td class="prac-cell">Datadog, Splunk, CloudWatch, PagerDuty — and the war room that ties them together</td>
+            </tr>
+            <tr>
+              <td>Narrative Framework</td>
+              <td class="exec-cell">
+                <div class="narrative-badges">
+                  <span class="narrative-badge exec">Cost</span>
+                  <span class="narrative-badge exec">Speed</span>
+                  <span class="narrative-badge exec">Accuracy</span>
+                  <span class="narrative-badge exec">Complexity</span>
+                </div>
+              </td>
+              <td class="prac-cell">
+                <div class="narrative-badges">
+                  <span class="narrative-badge prac">Prevent</span>
+                  <span class="narrative-badge prac">Resolve</span>
+                  <span class="narrative-badge prac">Optimize</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Proof Points to Lead With</td>
+              <td class="exec-cell">200 hrs/month recovered · 60% cost reduction · 80% P1 war rooms eliminated</td>
+              <td class="prac-cell">2-min RCA · 95%+ accuracy · under 3 min resolution · 5-5-5 guarantee</td>
+            </tr>
+            <tr>
+              <td>CTA Tone</td>
+              <td class="exec-cell">Executive briefing, risk and cost assessment</td>
+              <td class="prac-cell">Try it on your stack, see it in your environment</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 2. C-SUITE ─── -->
+      <section class="section" id="csuite-message">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">C-Suite Messaging — Buy Not Build</div></div>
+        <h2 class="section-headline">Protect revenue. <em>Free the roadmap.</em></h2>
+        <p class="section-body">C-suite buyers think in business dimensions they are accountable for, not in workflow stages. Organise all C-suite content around <strong>Cost · Speed · Accuracy · Complexity</strong>. Do not use Prevent / Resolve / Optimize with this audience — that is the practitioner's operational view.</p>
+        <p class="section-body" style="margin-top:12px;">These three forces are always in tension: push too hard on speed and accuracy suffers; optimize only for accuracy and costs spiral; focus only on cost and the agent becomes too shallow for real production environments. NeuBird AI's agentic context engine resolves this tension — the foundation that makes it possible to win on all three simultaneously.</p>
+
+        <div class="killer-lines" id="csuite-dimensions" style="margin-bottom:32px;">
+          <div class="killer-line">
+            <div class="killer-context">Central Message</div>
+            <div class="killer-quote">"The Production Ops Agent your team should buy, not build."</div>
+          </div>
+          <div class="killer-line">
+            <div class="killer-context">Narrative Lead</div>
+            <div class="killer-quote">"Production incidents are silently compounding your costs, your risk, and your competitive position. NeuBird AI prevents them before they happen, resolves the ones that do autonomously, and gives your engineering capacity back to the roadmap."</div>
+          </div>
+          <div class="killer-line">
+            <div class="killer-context">Stat-led Hook — Decks &amp; Cold Opens</div>
+            <div class="killer-quote">"Reduce P1 war rooms by 80% and cut incident costs by 60%+."</div>
+          </div>
+        </div>
+
+        <h3>Four Business Dimensions</h3>
+        <div class="dimensions-grid">
+          <div class="dimension-card">
+            <div class="dimension-head"><em>Cost</em> — Your best engineers have better things to do.</div>
+            <div class="dimension-body">NeuBird AI replaces the 8-engineer war room with a single AI agent — headcount you redeploy to innovation, not firefighting. 200+ engineering hours/month recovered. 60% incident cost reduction. At 10% of the cost of building in-house.</div>
+          </div>
+          <div class="dimension-card">
+            <div class="dimension-head"><em>Speed</em> — Detect before failure. Resolve in minutes.</div>
+            <div class="dimension-body">NeuBird AI detects degradation 30–60 minutes before failure and resolves incidents in under 3 minutes. 80% MTTR reduction. Leadership arrives at board conversations with a prevention posture, not a recovery story.</div>
+          </div>
+          <div class="dimension-card">
+            <div class="dimension-head"><em>Accuracy</em> — 95%+ RCA. 80% of P1 war rooms eliminated.</div>
+            <div class="dimension-body">Purpose-built context engine pulls from live telemetry, runbooks, and code — so detection, diagnosis, and resolution are grounded in what's actually happening. Reliability becomes a commercial differentiator you can put in a contract.</div>
+          </div>
+          <div class="dimension-card">
+            <div class="dimension-head"><em>Complexity</em> — One agent manages what used to take a war room.</div>
+            <div class="dimension-body">Every action logged, human-approved. Full audit trails for regulated industries. Cloud, on-premises, VPC, or hybrid deployment. BYOM lets enterprises train domain-specific models on NeuBird AI's context engine. 50+ integrations, live in minutes.</div>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border-radius:4px;padding:24px 28px;margin-bottom:32px;" id="csuite-language">
+          <div style="font-size:10px;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink-light);margin-bottom:12px;">Build vs. Buy — For Champions Making the Case Internally</div>
+          <div style="font-size:14px;font-weight:300;color:var(--ink-mid);line-height:1.7;">The full cost of a homegrown Production Ops Agent is rarely calculated correctly. Hidden costs include the context layer, model retraining, on-call burden, and talent dependency. 6–12 months to reach parity vs. NeuBird AI's 5-5-5 guarantee. Net negative ROI once maintenance is fully counted. The primary question is not build vs. buy — it's whether your current observability stack is actually solving the problem or just surfacing it.</div>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-style:italic;font-size:14px;color:var(--orange);border-left:3px solid var(--orange);padding-left:12px;line-height:1.6;">"The hidden work is not in getting a demo to run. It is in making the system accurate, fast, reliable, secure, and cost-efficient at production scale."</div>
+            <div style="font-style:italic;font-size:14px;color:var(--orange);border-left:3px solid var(--orange);padding-left:12px;line-height:1.6;">"Each piece adds cost. Each integration adds complexity. Each shortcut introduces risk."</div>
+          </div>
+        </div>
+
+        <h3>Language Rules — C-Suite</h3>
+        <table class="lang-table">
+          <thead>
+            <tr>
+              <th class="do-h">✓ Say This</th>
+              <th class="dont-h">✗ Not This</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="do-cell">"protecting revenue and competitive position"</td><td class="dont-cell">"reducing incidents"</td></tr>
+            <tr><td class="do-cell">"getting your best people back on the roadmap"</td><td class="dont-cell">"recovering engineering hours"</td></tr>
+            <tr><td class="do-cell">"a prevention posture"</td><td class="dont-cell">"faster MTTR"</td></tr>
+            <tr><td class="do-cell">"Production Ops Agent"</td><td class="dont-cell">"AI SRE" or any legacy category term</td></tr>
+            <tr><td class="do-cell">Opex reduction, risk mitigation, SLA improvement</td><td class="dont-cell">Operational jargon</td></tr>
+            <tr><td class="do-cell">Engineering capacity redeployment</td><td class="dont-cell">"recovering hours"</td></tr>
+            <tr><td class="do-cell">Autonomous operations with enterprise guardrails</td><td class="dont-cell">"automated" (implies no human control)</td></tr>
+            <tr><td class="do-cell">Cost · Speed · Accuracy · Complexity</td><td class="dont-cell">Prevent · Resolve · Optimize (practitioner frame)</td></tr>
+            <tr><td class="do-cell">Outcomes the CIO owns</td><td class="dont-cell">Problems the engineering team feels</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="csuite-quotes">Customer Voice — C-Suite</h3>
+        <div class="customer-quotes">
+          <div class="customer-quote">
+            <div class="customer-quote-text">"Having an expert SRE working alongside our teams 24/7 has transformed how we operate. Critical issues that once took days to resolve are now handled in minutes."</div>
+            <div class="customer-quote-attr">Jon Thies · <em>Co-founder &amp; CTO, Model Rocket</em></div>
+          </div>
+          <div class="customer-quote">
+            <div class="customer-quote-text">"NeuBird AI changed how we operate in production. During a recent outage, it quickly identified the root cause and guided resolution in minutes, eliminating hours of manual investigation."</div>
+            <div class="customer-quote-attr">Madhu Jahagirdar · <em>VP of Cloud, Technology and Product, DeepHealth</em></div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 3. PRACTITIONERS ─── -->
+      <section class="section" id="prac-message">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Practitioner Messaging — Replace Your Observability Stack</div></div>
+        <h2 class="section-headline">One agent. A <em>fraction</em> of the cost.</h2>
+        <p class="section-body">Practitioners think in workflow stages — what happens before, during, and after an incident. Organise practitioner content around <strong>Prevent · Resolve · Optimize</strong>. Do not use Cost / Speed / Accuracy / Complexity with this audience — that reads as corporate, not collegial.</p>
+
+        <div class="killer-lines" style="margin-bottom:32px;">
+          <div class="killer-line">
+            <div class="killer-context">Central Message</div>
+            <div class="killer-quote">"One Production Ops Agent that replaces the tools that just show you the problem — at a fraction of the cost."</div>
+          </div>
+          <div class="killer-line">
+            <div class="killer-context">Lead With</div>
+            <div class="killer-quote">"Stop getting paged at 3am for incidents an AI agent can resolve in 2 minutes."</div>
+          </div>
+          <div class="killer-line">
+            <div class="killer-context">Killer Line</div>
+            <div class="killer-quote">"For infrastructure and operations teams, reliability is the product."</div>
+          </div>
+        </div>
+
+        <h3 id="prac-framework">Prevent · Resolve · Optimize</h3>
+        <div class="three-col-card">
+          <div class="col-panel">
+            <div class="col-label">Before</div>
+            <div class="col-head">Prevent</div>
+            <div class="col-body">Know about failure before your customers do. NeuBird AI monitors your full stack continuously, detecting degradation 30–60 minutes before failure. The incident that would have paged the team at 2am gets resolved before anyone noticed.</div>
+          </div>
+          <div class="col-panel">
+            <div class="col-label">During</div>
+            <div class="col-head">Resolve</div>
+            <div class="col-body">One investigation, one answer. No more jumping between Datadog, Splunk, CloudWatch, and Slack. NeuBird AI delivers RCA in under 3 minutes across 15+ data sources. Every action logged, human-approved.</div>
+          </div>
+          <div class="col-panel">
+            <div class="col-label">After</div>
+            <div class="col-head">Optimize</div>
+            <div class="col-body">Every hour not spent firefighting goes back to the product. NeuBird AI captures fixes as reusable skills, optimizes cost, recovers capacity, and gets smarter about your environment over time.</div>
+          </div>
+        </div>
+
+        <h3 id="prac-pillars">Story Pillars</h3>
+        <div class="pillars-list">
+          <div class="pillar-item">
+            <div class="pillar-head"><em>Toil</em> — The agent handles it while you sleep.</div>
+            <div class="pillar-body">NeuBird AI handles the repetitive, draining incidents that burn out your best engineers — autonomously, around the clock, without a page. Known incident classes are resolved 24/7. You focus on building, not firefighting.</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-head"><em>Productivity</em> — One investigation, one answer.</div>
+            <div class="pillar-body">No more jumping between Datadog, Splunk, CloudWatch, and Slack trying to piece together what happened. NeuBird AI delivers RCA in under 3 minutes across 15+ data sources. One agent, one investigation, one answer.</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-head"><em>Co-pilot</em> — Works the way you already work.</div>
+            <div class="pillar-body">Desktop Collaborative mode lets you work alongside AI in natural language. Ask anything about your environment and get instant, context-rich answers grounded in your actual telemetry, runbooks, and code. Terminal, desktop, alerts pipeline, native UI — NeuBird AI meets engineers where they already operate.</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-head"><em>Accuracy</em> — 95%+ RCA accuracy, in 2 minutes.</div>
+            <div class="pillar-body">NeuBird AI's context engine is purpose-built for production environments — pulling from your telemetry, your runbooks, your code — so answers are grounded in what's actually running in production, not generic guidance.</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-head"><em>Cost and complexity</em> — One agent. A fraction of the cost.</div>
+            <div class="pillar-body">Traditional observability tooling charges you by the log line, the seat, and the integration. You end up with five tools that show you the problem from different angles — and a war room to stitch them together. NeuBird AI replaces that fragmented stack with a single Production Ops Agent that actually resolves incidents, at a fraction of what you're paying today.</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-head"><em>Trust</em> — Your team's best thinking, captured and reused.</div>
+            <div class="pillar-body">Every fix the team has ever figured out, every workaround, every hard-won lesson — NeuBird AI captures it as a reusable skill the agent uses automatically next time. Human-in-the-loop approval gates. Full audit trail for every action. You stay in control without staying on call.</div>
+          </div>
+        </div>
+
+        <h3>Agentic Journey</h3>
+        <div class="journey-steps" style="margin-bottom:32px;">
+          <div class="journey-step">
+            <div class="journey-num">1</div>
+            <div class="journey-content">
+              <div class="journey-head">Starting out</div>
+              <div class="journey-desc">Lightweight integration alongside existing tooling, low lift to get value</div>
+            </div>
+          </div>
+          <div class="journey-step">
+            <div class="journey-num">2</div>
+            <div class="journey-content">
+              <div class="journey-head">Scaling up</div>
+              <div class="journey-desc">NeuBird AI handles more of production autonomously as trust is established</div>
+            </div>
+          </div>
+          <div class="journey-step">
+            <div class="journey-num">3</div>
+            <div class="journey-content">
+              <div class="journey-head">At scale</div>
+              <div class="journey-desc">NeuBird AI is the always-on operator across the full production environment</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 id="prac-language">Language Rules — Practitioners</h3>
+        <table class="lang-table">
+          <thead>
+            <tr>
+              <th class="do-h">✓ Say This</th>
+              <th class="dont-h">✗ Not This</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="do-cell">"you'll never have to piece together what happened across five tools again"</td><td class="dont-cell">"unified observability"</td></tr>
+            <tr><td class="do-cell">"the agent handles it while you sleep"</td><td class="dont-cell">"autonomous remediation"</td></tr>
+            <tr><td class="do-cell">"your team's best thinking, captured and reused"</td><td class="dont-cell">"skills hub"</td></tr>
+            <tr><td class="do-cell">"works in your terminal, your alerts, your desktop"</td><td class="dont-cell">"our platform"</td></tr>
+            <tr><td class="do-cell">"eliminate toil"</td><td class="dont-cell">"reduce operational overhead"</td></tr>
+            <tr><td class="do-cell">"no more 3am pages"</td><td class="dont-cell">"improved on-call experience"</td></tr>
+            <tr><td class="do-cell">"works with your existing stack"</td><td class="dont-cell">"integrates with your tools"</td></tr>
+            <tr><td class="do-cell">"zero rip-and-replace"</td><td class="dont-cell">"non-disruptive deployment"</td></tr>
+            <tr><td class="do-cell">What the practitioner feels</td><td class="dont-cell">What the product does</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Customer Voice — Practitioners</h3>
+        <div class="customer-quotes">
+          <div class="customer-quote">
+            <div class="customer-quote-text">"With a lean engineering team and no dedicated ops function, having an always-on, 24/7 production ops agent has been critical. We're able to resolve incidents faster, reduce alert fatigue and toil, and are now starting to prevent issues before they impact production."</div>
+            <div class="customer-quote-attr">Navdip Bhachech · <em>SVP Engineering, Bedrock Analytics</em></div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 4. PROOF POINTS ─── -->
+      <section class="section" id="proof-points">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Proof Points &amp; Stats</div></div>
+        <h2 class="section-headline">The <em>numbers.</em></h2>
+        <p class="section-body">Use accurately. Do not round up or distort.</p>
+
+        <div class="stats-bar">
+          <div class="stat-item">
+            <div class="stat-number">200+</div>
+            <div class="stat-label">Engineering Hours Recovered / Month</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">60%+</div>
+            <div class="stat-label">Reduction in Incident Costs</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">80%</div>
+            <div class="stat-label">Reduction in P1 War Rooms</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">80%</div>
+            <div class="stat-label">MTTR Reduction</div>
+          </div>
+        </div>
+        <div class="stats-bar" style="margin-top:12px;">
+          <div class="stat-item">
+            <div class="stat-number">&lt;3 min</div>
+            <div class="stat-label">Incident Resolution Time</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">95%+</div>
+            <div class="stat-label">RCA Accuracy in 2 Minutes</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">10%</div>
+            <div class="stat-label">Of the Cost of Alternatives</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">50+</div>
+            <div class="stat-label">Tool Integrations</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;border:1px solid var(--rule);border-radius:4px;padding:16px 20px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13.5px;font-weight:300;color:var(--ink-mid);">
+            <strong style="font-weight:500;color:var(--ink);">30–60 min</strong> — Early detection before failure
+            &nbsp;·&nbsp; <strong style="font-weight:500;color:var(--ink);">5-5-5 guarantee</strong> — Set up in 5 min, insights in 5 min, resolution in 5 min
+            &nbsp;·&nbsp; <strong style="font-weight:500;color:var(--ink);">SOC 2 Type II</strong> certified
+          </div>
+          <div style="font-size:13px;font-weight:300;color:var(--ink-light);">
+            <strong style="color:#CA6F1E;font-weight:500;">⚠ Verify before use:</strong> 90% alert accuracy — confirm with product team.
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 5. SECURITY ─── -->
+      <section class="section" id="security">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Security Messaging</div></div>
+        <h2 class="section-headline">Not a policy. <em>The architecture.</em></h2>
+        <p class="section-body">Lead with specifics. Vague security language ("enterprise-grade") is a missed opportunity.</p>
+
+        <div class="security-grid">
+          <div class="security-card">
+            <div class="security-card-title"><span class="security-dot"></span>SOC 2 Type II Certified</div>
+            <div class="security-card-desc">Independent audit, enterprise-grade security, privacy, and compliance controls verified by a third party.</div>
+          </div>
+          <div class="security-card">
+            <div class="security-card-title"><span class="security-dot"></span>RBAC &amp; Policy Enforcement</div>
+            <div class="security-card-desc">Role-based access control with full audit trail for every AI action. Every investigation, remediation, and recommendation is logged and traceable.</div>
+          </div>
+          <div class="security-card">
+            <div class="security-card-title"><span class="security-dot"></span>Zero Storage Architecture</div>
+            <div class="security-card-desc">Ephemeral. Data processed in real time and purged when session ends. We can't leak what we don't store.</div>
+          </div>
+          <div class="security-card">
+            <div class="security-card-title"><span class="security-dot"></span>Read-Only by Design</div>
+            <div class="security-card-desc">Architecturally enforced. Cannot modify your systems or data without explicit human approval through remediation gates.</div>
+          </div>
+          <div class="security-card">
+            <div class="security-card-title"><span class="security-dot"></span>Your Data Stays in Your VPC</div>
+            <div class="security-card-desc">No data leaves your environment. No training on customer data. No shared models across tenants.</div>
+          </div>
+          <div class="security-card">
+            <div class="security-card-title"><span class="security-dot"></span>Flexible Deployment</div>
+            <div class="security-card-desc">Cloud, on-premises, VPC, or hybrid to meet any compliance posture. Deploys wherever data sovereignty requires.</div>
+          </div>
+        </div>
+
+        <div class="pull-quote">
+          <div class="pull-quote-text">"We can't leak what we don't store. Zero storage, read-only access, SOC 2 certified. That's not a policy, it's our architecture."</div>
+          <div class="pull-quote-attr">Killer Line — Security</div>
+        </div>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 6. OBJECTIONS ─── -->
+      <section class="section" id="objections">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Objection Handling</div></div>
+        <h2 class="section-headline">Selling past <em>the objections.</em></h2>
+        <p class="section-body">The four objections that come up in every enterprise conversation — and how to handle them.</p>
+
+        <div class="objection-list">
+
+          <div class="objection">
+            <div class="objection-q">"Why can't I just use Claude / ChatGPT?"</div>
+            <div class="objection-a">
+              <div class="objection-short">Short answer — Claude is a reasoning engine. NeuBird AI is a production ops agent. One thinks. The other acts.</div>
+              <div class="objection-kl">"Claude makes engineers smarter. NeuBird AI makes production operations autonomous. You need both, but they solve different problems."</div>
+              <ul class="objection-reframes">
+                <li><span class="obj-dash">—</span><div><strong>Decentralized chaos.</strong> Giving every engineer Claude access compounds the problem. Every engineer now points to different sources, different context, different skills that aren't standardized. You've made the war room louder, not smaller.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>No dynamic context.</strong> Claude doesn't have real-time access to your telemetry, topology, runbooks, or code changes. Without dynamically enriched context, RCA takes longer and accuracy drops. NeuBird AI's Agent Context Platform continuously enriches context for fast, accurate resolution.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Not autonomous.</strong> Claude responds when prompted. NeuBird AI monitors your environment 24/7, detects anomalies proactively, and auto-remediates incidents while your team sleeps.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Higher TCO, same results.</strong> Adding Claude to operations doesn't eliminate 3am war rooms — it maintains the status quo at a higher price point.</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="objection">
+            <div class="objection-q">"Why can't I build this myself?"</div>
+            <div class="objection-a">
+              <div class="objection-short">Short answer — You can. But why build and maintain another service that isn't your core business?</div>
+              <div class="objection-kl">"Would you build your own Datadog? Then why build your own Production Ops Agent? Buy the purpose-built one, focus your engineers on your product."</div>
+              <div class="objection-kl" style="margin-top:8px;">"The hidden work is not in getting a demo to run. It is in making the system accurate, fast, reliable, secure, and cost-efficient at production scale."</div>
+              <div class="objection-kl" style="margin-top:8px;">"Each piece adds cost. Each integration adds complexity. Each shortcut introduces risk."</div>
+              <ul class="objection-reframes">
+                <li><span class="obj-dash">—</span><div><strong>Ongoing maintenance burden.</strong> Model currency, security patches, cost monitoring, attrition risk. Every internal tool becomes someone's side project nobody wants to own.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Net negative ROI.</strong> Building, running, and maintaining an internal AI ops service costs significantly more than buying NeuBird AI. You're trading one ops problem for another.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Time to value.</strong> NeuBird AI's 5-5-5 guarantee: set up in 5 minutes, first insights in 5 minutes, resolve any incident in 5 minutes. A DIY build takes 6–12 months to reach parity, if it ever does.</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="objection">
+            <div class="objection-q">"Why not AWS DevOps Agent or Azure's AI ops tools?"</div>
+            <div class="objection-a">
+              <div class="objection-short">Short answer — Vertical solutions that lock you deeper into a single cloud provider.</div>
+              <div class="objection-kl">"Your infrastructure is hybrid. Your Production Ops Agent should be too."</div>
+              <ul class="objection-reframes">
+                <li><span class="obj-dash">—</span><div><strong>Vendor lock-in by design.</strong> AWS and Azure agents are built to work within their cloud. Your estate spans multiple clouds, on-prem, VMware, OpenShift, and SaaS. A single-cloud agent creates blind spots across the rest of your environment.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Cost escalation.</strong> Cloud-native agents are priced to drive consumption of the provider's ecosystem — not to optimize your total cost of operations.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Execution speed.</strong> You're subject to how fast Amazon or Microsoft can move. NeuBird AI's roadmap is ahead of these products now, and we get better faster because this is our entire focus.</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="objection">
+            <div class="objection-q">"Why not Datadog or Dynatrace?"</div>
+            <div class="objection-a">
+              <div class="objection-short">Short answer — Proprietary lock-in, higher costs, zero optionality, AI bolted on top of a monitoring business model.</div>
+              <div class="objection-kl">"Datadog shows you the fire and charges you by the log line. NeuBird AI puts it out at a fraction of the cost."</div>
+              <ul class="objection-reframes">
+                <li><span class="obj-dash">—</span><div><strong>Their business model works against you.</strong> Datadog and Dynatrace make money when you ingest more data. Their AI features are designed to keep you inside their ecosystem spending more — not to reduce your costs.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Lock-in with zero optionality.</strong> Their AI is opinionated toward their own telemetry. If you want to correlate across Datadog AND Splunk AND CloudWatch AND PagerDuty, their tools won't do it. NeuBird AI connects to 50+ integrations.</div></li>
+                <li><span class="obj-dash">—</span><div><strong>Monitoring is not resolution.</strong> Datadog and Dynatrace are monitoring platforms with AI sprinkled on top. NeuBird AI is an AI-native Production Ops Agent built from the ground up to act, not just observe.</div></li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 7. COMPETITIVE ─── -->
+      <section class="section" id="competitive">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">Competitive Differentiation</div></div>
+        <h2 class="section-headline">Why <em>NeuBird AI wins.</em></h2>
+        <p class="section-body">Primary competitive comparison vs. Resolve &amp; Traversal.</p>
+
+        <div class="win-reasons" style="margin-bottom:32px;">
+          <div class="win-reason"><div class="win-num">1</div><div class="win-text"><strong>Proactive &amp; preventive</strong> — Detects degradation 30–60 min before failure. Resolve and Traversal are primarily reactive.</div></div>
+          <div class="win-reason"><div class="win-num">2</div><div class="win-text"><strong>Dynamic real-time context</strong> — Agent Context Platform (ACP protocol) enriches across 15+ data sources in real time. No competitor has an open, dynamic context enrichment layer.</div></div>
+          <div class="win-reason"><div class="win-num">3</div><div class="win-text"><strong>Agentic context engine skills hub</strong> — Captures tribal knowledge as reusable, validated, enterprise-grade skills in the OpenClaw ecosystem. Neither competitor offers an equivalent.</div></div>
+          <div class="win-reason"><div class="win-num">4</div><div class="win-text"><strong>5-5-5 guarantee</strong> — No other vendor makes this commitment.</div></div>
+          <div class="win-reason"><div class="win-num">5</div><div class="win-text"><strong>2-min RCA, 95%+ accuracy, 10% of the cost</strong> — Traversal claims 40% MTTR reduction. NeuBird AI delivers 80%. Resolve provides no public guarantees.</div></div>
+          <div class="win-reason"><div class="win-num">6</div><div class="win-text"><strong>Purpose-built Production Ops Agent</strong> — Not repurposed observability or a general AI layer. The only purpose-built Production Ops Agent with a proprietary agentic context engine as its foundation.</div></div>
+          <div class="win-reason"><div class="win-num">7</div><div class="win-text"><strong>BYOM and enterprise deployment flexibility</strong> — Cloud, on-prem, VPC, hybrid. Competitors do not offer equivalent deployment optionality or the ability to train bespoke vertical models.</div></div>
+        </div>
+
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th style="width:20%">Capability</th>
+              <th class="nb-h">NeuBird AI</th>
+              <th>Resolve</th>
+              <th>Traversal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Proactive Prevention</td>
+              <td class="nb-cell">Yes. Detects degradation 30–60 min before failure. Identifies config drift before cascade.</td>
+              <td>Limited. Primarily reactive with alert correlation and suppression.</td>
+              <td>Emerging. Claims preventive capabilities but primarily known for post-incident RCA.</td>
+            </tr>
+            <tr>
+              <td>Dynamic Real-Time Context</td>
+              <td class="nb-cell">Agent Context Platform with ACP protocol. Enriches across 15+ data sources in real time.</td>
+              <td>Static integrations. No dynamic context enrichment layer.</td>
+              <td>Production World Model. Requires significant ramp time. No open context protocol.</td>
+            </tr>
+            <tr>
+              <td>Skills Hub</td>
+              <td class="nb-cell">Enterprise-grade skills hub built on the agentic context engine. Reusable, validated, compliant skills. OpenClaw ecosystem.</td>
+              <td>Jarvis converts prompts to workflows. No curated enterprise skills marketplace.</td>
+              <td>No equivalent skills hub or ecosystem.</td>
+            </tr>
+            <tr>
+              <td>RCA Speed &amp; Accuracy</td>
+              <td class="nb-cell">2-min RCA, 95%+ accuracy. 5-5-5 guarantee.</td>
+              <td>Claims minutes. No public accuracy or speed guarantees.</td>
+              <td>40% MTTR reduction (self-reported). Requires significant learning period.</td>
+            </tr>
+            <tr>
+              <td>Cost</td>
+              <td class="nb-cell">10% of the cost of alternatives. Zero storage = no data ingestion fees.</td>
+              <td>Enterprise pricing, scales with automation scope.</td>
+              <td>$48M raised from Sequoia/KP. Enterprise pricing, scales with environment size.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr class="section-rule">
+
+      <!-- ─── 8. WHAT TO AVOID ─── -->
+      <section class="section" id="avoid">
+        <div class="overline"><div class="overline-rule"></div><div class="overline-text">What to Avoid Saying</div></div>
+        <h2 class="section-headline">The <em>don'ts.</em></h2>
+        <p class="section-body">Phrases that undermine credibility, dilute positioning, or signal generic thinking.</p>
+
+        <table class="avoid-table">
+          <thead>
+            <tr>
+              <th style="width:35%">Phrase to Avoid</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>"AI-powered"</td><td>Table stakes, meaningless in 2026</td></tr>
+            <tr><td>"Agentic context engine" as the category</td><td>It is our moat, not our market-facing category name</td></tr>
+            <tr><td>"AI SRE"</td><td>Legacy category term — always use "Production Ops Agent"</td></tr>
+            <tr><td>"We're like RAG but better"</td><td>Positions us inside a category we are bigger than</td></tr>
+            <tr><td>"Observability" or "monitoring" tool</td><td>Conflates us with adjacent tools we go well beyond</td></tr>
+            <tr><td>"Platform"</td><td>Vague and overused</td></tr>
+            <tr><td>Leading with features</td><td>Lead with the problem and the outcome</td></tr>
+            <tr><td>"General purpose" anything</td><td>Antithetical to NeuBird AI's purpose-built positioning</td></tr>
+            <tr><td>Mixing C-Suite and Practitioner language in one piece</td><td>Dilutes both messages — pick one audience per asset</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- FOOTER -->
+      <div class="footer-bar">
+        <div class="footer-tagline"><strong>NeuBird AI</strong> · Messaging Framework v5</div>
+        <div class="footer-meta">Internal Use Only · May 2026</div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Scroll spy — highlight active sidebar link
+  const links = document.querySelectorAll('.sidebar nav a');
+  const sections = document.querySelectorAll('.section, .hero');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.sidebar nav a[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => s.id && observer.observe(s));
+</script>
+
+</body>
+</html>
